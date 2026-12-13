@@ -77,6 +77,18 @@ class Solution {
     //153 = pow(1,3) + pow(5,3) + pow(3,3);  //3 is count digit in number
     //1535 = pow(1,4) + pow(5,4) + pow(3,4) + pow(5,4);  //4 is count digit in number
 
+function checkArmstrong(int $n) {
+   $result = 0; $copy = $n; $digits = (int) (log10($n))+1; 
+   while($n > 0){
+      $lastDigit = $n % 10;
+      $result += pow($lastDigit, $digits);
+      $n = (int)($n / 10);
+      
+   }
+   return $result == $copy ? "Yes" : "No";
+}
+echo checkArmstrong(12);
+
 
 //<!-- Print all Divisors of a given Number -->
 function printDivisorsOptimal($num) {

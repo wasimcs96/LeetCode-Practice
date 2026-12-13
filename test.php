@@ -1,149 +1,115 @@
 <?php
 
-function longestSubarrayWithSumKK(array $arr, int $k): int
-{
-    
-    $maxLen = 0; $sum = $arr[0];
-    $left = $right = 0;
 
-    while($right < count($arr)){
-        
-        while($left <= $right && $sum > $k){
-            $sum -= $arr[$left];
-            $left++;
-        }
+class Product{
+   public string $name;
+   public float $price;
+   public int $quantity;
 
-        if($sum == $k){
-            $maxLen = max($maxLen, $right-$left + 1);
-        }
-
-        $right++;
-
-        if($right < count($arr)){
-            $sum += $arr[$right];
-        }
-
-
+   public function __construct(string $name, float $price, int $quantity){
+        $this->name = $name;
+        $this->price = $price;
+        $this->quantity = $quantity;
     }
-
-    return $maxLen;
-    
 }
 
-function longestSubarrayWithSumZero(array $arr, $k){
-    $sum = 0;
-    $length = count($arr); $preSumHashMap = []; $max = 0;
+class ShoppingCart{
+   public $productList =[];
+   public float $totalAmount;
 
-    for($i=0; $i<$length; $i++){
-        $sum +=  $arr[$i];
+   public function addProduct(Product $product){
+      $this->productList[] = $product;
+   }
 
-        if($sum == 0){
-            $max = $i + 1;
-        }
-        elseif(isset($preSumHashMap[$sum])){
-            $max = max($max, $i - $preSumHashMap[$sum]);
-        }else{
-            $preSumHashMap[$sum] = $preSumHashMap[$sum] ?? $i;
-        }
+   public function getProductList(){
+      return $this->productList;
+   }
 
+   public function calculateTotalAmount(){
+      $this->totalAmount = 0;
+      foreach($this->productList as $product){
+         $this->totalAmount += $product->price * $product->quantity;
+      }
+      return $this->totalAmount;
+   }
 
-    }
-    return $max;
-    
-}
-echo "     Output: Length = " . longestSubarrayWithSumK([10, 5, 2, 7, 1, 9], 15) . "\n\n";
-echo "     Output: Length = " . longestSubarrayWithSumZero([1, 0, -4, 3, 1, 0], 0) . "\n\n";
+   public function saveToMysql(){
+      echo 'Shopiing cart will be save into Mysql DB';
+   }
 
-////Solution for  positive values
-function longestSubarrayWithSumKForPositive(array $arr, int $k): int
-{
-    $hashMap = [];
-    $maxLen = 0; $sum = 0;
+   public function saveToMongo(){
+      echo 'Shopiing cart will be save into Mongo DB';
+   }
 
-
-    foreach($arr as $i => $num){
-        $sum += $num;
-
-        if($sum == $k){
-            $maxLen = max($maxLen, $i+1);
-        }
-        $remaining = $sum - $k;
-
-        if(isset($hashMap[$remaining])){
-            $maxLen = max($maxLen, $i-$hashMap[$remaining]);
-        }
-
-        if(!isset($hashMap[$sum])){
-            $hashMap[$sum] = $i;
-        }
-
-    }
-
-    return $maxLen;
-    
+   public function saveToFile(){
+      echo 'Shopiing cart will be save into File DB';
+   }
 }
 
-echo "     Output: Length = " . longestSubarrayWithSumKForPositive([10, 5, 2, 7, 1, 9], 15) . "\n\n";
-
-function longestSubarrayWithSumK(array $arr, int $k): int
-{
-    $firstIndex    = [];
-    $firstIndex = [];       // Prefix sum 0 before the array = index -1
-    $prefixSum     = 0;
-    $maxLen        = 0;
-
-    foreach ($arr as $i => $num) {
-        $prefixSum += $num;
-        
-        if($prefixSum == $k){
-            $maxLen = max($maxLen, $i + 1);
-        }
-
-        $need = $prefixSum - $k;
-
-        if (isset($firstIndex[$need])) {
-            $len    = $i - $firstIndex[$need];
-            $maxLen = max($maxLen, $len);
-        }
-
-        // Store only the FIRST occurrence of this prefix sum
-        if (!isset($firstIndex[$prefixSum])) {
-            $firstIndex[$prefixSum] = $i;
-        }
-    }
-
-    return $maxLen;
+abstract class DBPersistanse{
+   abstract public function save(ShoppingCart $cart);
 }
 
-echo "     Output: Length = " . longestSubarrayWithSumK([1, -1, 5, -2, 3], 3) . "\n\n";
-
-
-function longestSubarrayWithZeroSum(array $arr): int
-{
-    $firstIndex    = [];
-    $firstIndex = [];       // Prefix sum 0 is "seen" before the array starts (index -1)
-    $prefixSum     = 0;
-    $maxLen        = 0;
-
-    foreach ($arr as $i => $num) {
-        $prefixSum += $num;
-
-        if($prefixSum == 0){
-            $maxLen = max($maxLen, $i + 1);
-        }else if (isset($firstIndex[$prefixSum])) {
-            // Same prefix sum was seen at firstIndex[$prefixSum]
-            // → subarray from (firstIndex[$prefixSum]+1) to i has sum = 0
-            $len    = $i - $firstIndex[$prefixSum];
-            $maxLen = max($maxLen, $len);
-        } else {
-            // Store only the FIRST occurrence to maximise future lengths
-            $firstIndex[$prefixSum] = $i;
-        }
-    }
-
-    return $maxLen;
+class SaveToMysql{
+   public function save(ShoppingCart $cart){
+       echo 'Shopiing cart will be save into Mysql DB'. PHP_EOL;;
+   }
 }
 
-echo "5.4  Longest Subarray With Sum = 0:\n";
-echo "     Input: [15, -2, 2, -8, 1, 7, 10, 23]\n";
-echo "     Output: Length = " . longestSubarrayWithZeroSum([1, 0, -4, 3, 1, 0]) . "\n\n";
+class SaveToMongoDB{
+   public function save(ShoppingCart $cart){
+       echo 'Shopiing cart will be save into Mongo DB'. PHP_EOL;;
+   }
+}
+
+class SaveToFile{
+   public function save(ShoppingCart $cart){
+       echo 'Shopiing cart will be save into File'. PHP_EOL;;
+   }
+}
+
+class Main{
+   public static function run(){
+      $product1 = new Product("Phone", 1000, 2);
+      $product2 = new Product("TV", 2000, 1);
+
+      $shoppinCart = new ShoppingCart();
+      $shoppinCart->addProduct($product1);
+      $shoppinCart->addProduct($product2);
+
+      echo $shoppinCart->calculateTotalAmount(). PHP_EOL; 
+
+      //$shoppinCart->saveToFile();
+      $mysqlStoreage = new SaveToMysql();
+      $mysqlStoreage->save($shoppinCart);
+
+      $mysqlStoreage = new SaveToMongoDB();
+      $mysqlStoreage->save($shoppinCart);
+
+      $mysqlStoreage = new SaveToFile();
+      $mysqlStoreage->save($shoppinCart);
+
+
+
+   }
+}
+
+//Main::run();
+$result = [];
+print_r(test($result, "", 3,3));
+function test(&$result, $str, $n, $m){
+   if($n == 0 && $m == 0){
+      $result[] = $str;
+      //return $result;
+   }
+
+   if($n > 0){
+     test($result, $str."(", $n-1, $m);
+   }
+   if($m > $n){
+      test($result, $str.")", $n, $m-1);
+   }
+
+   return $result;
+
+}

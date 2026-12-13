@@ -246,6 +246,23 @@ class Solution {
         // A perfect number has divisor sum equal to itself
         return $sum === $n;
     }
+    //Optimzed version of perfect number 
+    function checkPerfectNumber($num) {
+        $result = 0; $k = 1;  
+
+        if ($num <= 1) return false;
+        
+        while($k <= sqrt($num)){
+            if($num % $k == 0) {
+                $result += $k;
+                if($num / $k !== $num && $k !== $num / $k ){
+                    $result += (int)$num / $k;
+                }
+            }
+            $k++;
+        }
+        return $result == $num ? true : false; 
+    }
 
 
 /*
@@ -283,6 +300,18 @@ class Solution {
 |       temp = temp / 10
 |   return sum == n
 */
+
+function checkArmstrong(int $n) {
+   $result = 0; $copy = $n; $digits = (int) (log10($n))+1; 
+   while($n > 0){
+      $lastDigit = $n % 10;
+      $result += pow($lastDigit, $digits);
+      $n = (int)($n / 10);
+      
+   }
+   return $result == $copy ? "Yes" : "No";
+}
+echo checkArmstrong(12);
 
 
 /*

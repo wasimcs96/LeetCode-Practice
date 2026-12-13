@@ -115,6 +115,48 @@ function powFast(float $x, int $n): float
 }
 
 
+$x = 2.000; $n = -3;
+
+if($n < 0){
+    $n = -$n;
+    $x = 1/$x;
+}
+echo test2($x, $n);
+
+function test2(float $number, int $n): float {
+
+    if ($n == 0) {
+        return 1.0;
+    }
+
+    if ($n % 2 == 0) {
+        return test2($number * $number, intdiv($n, 2));
+    }
+
+    return $number * test2($number, $n - 1);
+}
+
+//22. Generate Parentheses
+function generateParenthesis($n) {
+        $result = [];
+        if($n == 0) return $result;
+        $this->genrate($result, "", $n, $n);
+        return $result;
+    }
+function genrate(&$result, $str, $n, $m){
+    if($n == 0 && $m == 0){
+        $result[] = $str;
+    }
+    if($n > 0){
+        $this->genrate($result, $str."(", $n-1, $m);
+    }
+    if($m > $n){
+        $this->genrate($result, $str.")", $n, $m-1);
+    }
+    return $result;
+}
+
+
 // ============================================================
 // TEACHING EXAMPLE: Double Recursive Pow — WHY IT'S BAD
 // ============================================================
